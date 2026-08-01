@@ -38,9 +38,15 @@ def open_a_document(encrypted_note):
     f.write(encrypted_note.decode("utf-8"))
     f.close()
 
-def derive_key(password):
-    hashed = hashlib.sha256(password.encode("utf-8")).digest()
-    key = base64.urlsafe_b64encode(hashed)
+def derive_key(password, salt):
+    """Şifreden PBKDF2 (salt + çok sayıda iterasyon) ile bir Fernet anahtarı türetir."""
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=PBKDF2_ITERATIONS,
+    )
+    key = base64.urlsafe_b64encode(kdf.derive(password.encode("utf-8")))
     return key
 
 def encrypt():
