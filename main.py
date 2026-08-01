@@ -49,6 +49,20 @@ def derive_key(password, salt):
     key = base64.urlsafe_b64encode(kdf.derive(password.encode("utf-8")))
     return key
 
+
+def open_a_document(payload_text):
+    filename = filedialog.asksaveasfilename(defaultextension=".txt")
+    if not filename:
+        # Kullanıcı kaydetme penceresini iptal etti, hiçbir şey yapma.
+        return
+    try:
+        with open(filename, "w", encoding="utf-8") as f:
+            f.write(title_entry.get() + "\n")
+            f.write(payload_text)
+    except OSError as e:
+        messagebox.showerror("Hata", f"Dosya kaydedilemedi:\n{e}")
+
+
 def encrypt():
     password = master_key_entry.get()
     key = derive_key(password)
