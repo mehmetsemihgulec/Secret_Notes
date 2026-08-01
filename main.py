@@ -5,10 +5,17 @@ from tkinter import *
 from tkinter import filedialog
 from tkinter import messagebox
 from PIL import Image, ImageTk
-from cryptography.fernet import Fernet
-import hashlib
-import base64
-from tkinter import messagebox
+from cryptography.fernet import Fernet, InvalidToken
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+
+# Betiğin bulunduğu klasörü baz al, farklı dizinden çalıştırılsa bile
+# topsecret.png dosyası her zaman doğru yerden bulunsun.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+IMAGE_PATH = os.path.join(BASE_DIR, "topsecret.png")
+
+PBKDF2_ITERATIONS = 200_000
+SALT_SIZE = 16
 
 # pencere
 window = Tk()
