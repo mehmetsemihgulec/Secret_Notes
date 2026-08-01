@@ -1,6 +1,9 @@
+import os
+import base64
 import tkinter
 from tkinter import *
 from tkinter import filedialog
+from tkinter import messagebox
 from PIL import Image, ImageTk
 from cryptography.fernet import Fernet
 import hashlib
