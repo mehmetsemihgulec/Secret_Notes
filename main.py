@@ -23,7 +23,7 @@ window.title("Top Secret")
 window.geometry("500x800")
 
 # foto
-pil_img = Image.open("topsecret.png")
+pil_img = Image.open(IMAGE_PATH)
 pil_img = pil_img.resize((300, 200))
 img = ImageTk.PhotoImage(pil_img)
 
