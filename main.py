@@ -26,17 +26,10 @@ window.geometry("500x800")
 pil_img = Image.open(IMAGE_PATH)
 pil_img = pil_img.resize((300, 200))
 img = ImageTk.PhotoImage(pil_img)
-
 image_label = Label(window, image=img)
 image_label.image = img
 image_label.pack(side="top")
 
-def open_a_document(encrypted_note):
-    filename = filedialog.asksaveasfilename(defaultextension=".txt",)
-    f = open(filename, "w", encoding="utf-8")
-    f.write(title_entry.get())
-    f.write(encrypted_note.decode("utf-8"))
-    f.close()
 
 def derive_key(password, salt):
     """Şifreden PBKDF2 (salt + çok sayıda iterasyon) ile bir Fernet anahtarı türetir."""
@@ -65,10 +58,24 @@ def open_a_document(payload_text):
 
 def encrypt():
     password = master_key_entry.get()
-    key = derive_key(password)
+    note = secret_note_entry.get(1.0, "end").strip()
+
+    if not password:
+        messagebox.showwarning("Uyarı", "Lütfen bir master key girin")
+        return
+    if not note:
+        messagebox.showwarning("Uyarı", "Lütfen şifrelenecek bir metin girin")
+        return
+
+    salt = os.urandom(SALT_SIZE)
+    key = derive_key(password, salt)
     master_key = Fernet(key)
-    encrypted_note = master_key.encrypt(secret_note_entry.get(1.0,"end").encode("utf-8"))
-    open_a_document(encrypted_note)
+    encrypted_note = master_key.encrypt(note.encode("utf-8"))
+
+    # Şifre çözerken salt'a tekrar ihtiyaç var, bu yüzden salt'ı
+    # şifreli metnin başına ekleyip birlikte saklıyoruz/gösteriyoruz.
+    payload = base64.urlsafe_b64encode(salt).decode("utf-8") + ":" + encrypted_note.decode("utf-8")
+    open_a_document(payload)
 
 
 def decrypt_a_text():
